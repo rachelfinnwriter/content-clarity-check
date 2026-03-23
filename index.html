@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Content Clarity Check</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF8F3;
+    --ink: #1C1C1A;
+    --warm-mid: #6B6560;
+    --accent: #C4622D;
+    --accent-light: #F5EDE6;
+    --border: #E5E0D8;
+    --green: #2D6A4F;
+    --amber: #92620A;
+    --amber-light: #FDF3E3;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+  }
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .logo { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 400; }
+  .logo span { color: var(--accent); }
+  .by-line { font-size: 0.72rem; color: var(--warm-mid); letter-spacing: 0.04em; text-transform: uppercase; }
+
+  .wrap { max-width: 660px; margin: 0 auto; padding: 0 1.5rem; }
+
+  .hero { padding: 3.5rem 0 2rem; }
+  .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5vw, 2.8rem); font-weight: 400; line-height: 1.2; margin-bottom: 0.9rem; }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .hero p { font-size: 0.95rem; color: var(--warm-mid); line-height: 1.75; max-width: 500px; margin-bottom: 2rem; }
+
+  .input-card { background: white; border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; margin-bottom: 0.75rem; }
+  .input-label { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--warm-mid); margin-bottom: 0.5rem; display: block; }
+  .input-row { display: flex; gap: 8px; }
+  input[type="text"] {
+    flex: 1; border: 1px solid var(--border); border-radius: 8px;
+    padding: 0.8rem 1rem; font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    font-weight: 300; color: var(--ink); background: var(--cream); outline: none;
+    transition: border-color 0.2s;
+  }
+  input[type="text"]:focus { border-color: var(--accent); }
+  input[type="text"]::placeholder { color: #B5AFA8; }
+  .btn-run {
+    background: var(--accent); color: white; border: none; border-radius: 8px;
+    padding: 0.8rem 1.3rem; font-family: 'DM Sans', sans-serif; font-size: 0.875rem;
+    font-weight: 500; cursor: pointer; white-space: nowrap; transition: background 0.2s, transform 0.1s;
+  }
+  .btn-run:hover { background: #AD5427; }
+  .btn-run:active { transform: scale(0.98); }
+  .btn-run:disabled { background: #C9BFB8; cursor: not-allowed; }
+  .disclaimer { font-size: 0.7rem; color: #B5AFA8; margin-top: 0.65rem; line-height: 1.5; }
+
+  .loading { display: none; text-align: center; padding: 3rem 1rem; }
+  .loading.on { display: block; }
+  .dots { display: flex; justify-content: center; gap: 7px; margin-bottom: 1.1rem; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: blink 1.3s ease-in-out infinite; }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,100%{opacity:0.25;transform:scale(0.8)} 50%{opacity:1;transform:scale(1)} }
+  .loading-text { font-size: 0.9rem; color: var(--warm-mid); font-style: italic; }
+  .loading-sub { font-size: 0.72rem; color: #B5AFA8; margin-top: 0.35rem; }
+
+  .error { display: none; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 10px; padding: 0.9rem 1.1rem; font-size: 0.85rem; color: #991B1B; margin-top: 0.5rem; line-height: 1.5; }
+  .error.on { display: block; }
+
+  .results { display: none; padding-bottom: 3rem; }
+  .results.on { display: block; }
+  .results-header { margin: 1.5rem 0 1.1rem; }
+  .results-header h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 400; margin-bottom: 0.2rem; }
+  .results-header .sub { font-size: 0.8rem; color: var(--warm-mid); }
+
+  .block { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 1.35rem; margin-bottom: 0.75rem; }
+  .block.pos { border-left: 3px solid var(--green); }
+  .block.gaps { border-left: 3px solid var(--amber); }
+  .block-tag { font-size: 0.68rem; letter-spacing: 0.09em; text-transform: uppercase; font-weight: 500; display: flex; align-items: center; gap: 5px; margin-bottom: 0.85rem; }
+  .tag-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+  .pos .block-tag { color: var(--green); }
+  .pos .tag-dot { background: var(--green); }
+  .gaps .block-tag { color: var(--amber); }
+  .gaps .tag-dot { background: var(--amber); }
+
+  .pos-item { display: flex; gap: 9px; padding: 0.55rem 0; border-bottom: 1px solid var(--border); font-size: 0.875rem; line-height: 1.65; }
+  .pos-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .pos-item:first-child { padding-top: 0; }
+  .check { color: var(--green); flex-shrink: 0; margin-top: 2px; }
+
+  .gap-item { padding: 0.85rem 0; border-bottom: 1px solid var(--border); }
+  .gap-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .gap-item:first-child { padding-top: 0; }
+  .gap-title { font-weight: 500; font-size: 0.875rem; display: flex; align-items: center; gap: 8px; margin-bottom: 0.35rem; }
+  .gap-num { background: var(--amber-light); color: var(--amber); font-size: 0.65rem; font-weight: 500; width: 19px; height: 19px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .gap-desc { font-size: 0.825rem; color: var(--warm-mid); line-height: 1.7; padding-left: 27px; }
+  .gap-why { font-size: 0.775rem; color: var(--accent); margin-top: 0.3rem; padding-left: 27px; font-style: italic; line-height: 1.6; }
+
+  .cta-block { background: var(--accent-light); border: 1px solid #E8C9B8; border-radius: 12px; padding: 1.5rem; margin-bottom: 0.75rem; text-align: center; }
+  .cta-block p { font-size: 0.875rem; color: var(--accent); font-style: italic; line-height: 1.7; margin-bottom: 1.1rem; }
+  .btn-cta {
+    display: inline-block; background: var(--accent); color: white; border: none;
+    border-radius: 8px; padding: 0.8rem 1.75rem; font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem; font-weight: 500; cursor: pointer; text-decoration: none;
+    transition: background 0.2s;
+  }
+  .btn-cta:hover { background: #AD5427; }
+
+  .btn-reset { background: none; border: 1px solid var(--border); border-radius: 8px; padding: 0.45rem 1rem; font-family: 'DM Sans', sans-serif; font-size: 0.78rem; color: var(--warm-mid); cursor: pointer; margin: 0.5rem auto 0; transition: border-color 0.2s; display: block; }
+  .btn-reset:hover { border-color: var(--warm-mid); }
+
+  .footer { text-align: center; padding: 1.5rem 1.5rem 2.5rem; font-size: 0.72rem; color: #B5AFA8; line-height: 1.6; }
+  .footer strong { color: var(--warm-mid); font-weight: 400; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Content <span>Clarity</span> Check</div>
+  <div class="by-line">Free tool by Rachel Finn</div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>How's your content <em>actually</em> doing?</h1>
+    <p>Enter your business name or website and get a free, honest snapshot of what's working — and what might be worth a closer look.</p>
+  </div>
+
+  <div class="input-card">
+    <label class="input-label" for="biz">Your business name or website URL</label>
+    <div class="input-row">
+      <input type="text" id="biz" placeholder="e.g. Fold Coffee Bristol or foldcoffee.co.uk" autocomplete="off">
+      <button class="btn-run" id="run-btn" onclick="runAudit()">Run audit →</button>
+    </div>
+    <p class="disclaimer">Surface-level scan of your public content only. No login needed, nothing saved.</p>
+  </div>
+
+  <div class="error" id="err"></div>
+
+  <div class="loading" id="loading">
+    <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    <div class="loading-text" id="ltxt">Taking a look at your content...</div>
+    <div class="loading-sub" id="lsub">Searching the web — hang tight</div>
+  </div>
+
+  <div class="results" id="results">
+    <div class="results-header">
+      <h2 id="r-name"></h2>
+      <div class="sub" id="r-sub"></div>
+    </div>
+
+    <div class="block pos">
+      <div class="block-tag"><span class="tag-dot"></span>What's working</div>
+      <div id="pos-list"></div>
+    </div>
+
+    <div class="block gaps">
+      <div class="block-tag"><span class="tag-dot"></span>3 areas worth exploring</div>
+      <div id="gaps-list"></div>
+    </div>
+
+    <div class="cta-block">
+      <p>"These three areas are just the starting point. A short conversation could pinpoint exactly where your biggest content opportunity lies — and what to do about it."</p>
+      <a href="/cdn-cgi/l/email-protection#62393b2d373042272f232b2e422a2730273f5d111700080701165f210d0c16070c1642210e03100b161b42210a0701094280e2f6422b4506420e0d140742160d42010a0316" class="btn-cta">Book a free discovery call →</a>
+    </div>
+
+    <button class="btn-reset" onclick="reset()">← Check another business</button>
+  </div>
+</div>
+
+<div class="footer">
+  <strong>This tool was created by writer, editor and content strategist Rachel Finn.</strong><br>
+  Results are based on publicly available information and are intended as a starting point, not a full audit.
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+const msgs = [
+  ["Taking a look at your content...", "Searching the web — hang tight"],
+  ["Reading between the lines...", "Looking at what's there — and what isn't"],
+  ["Putting it all together...", "Nearly there..."],
+];
+let msgTimer, msgIdx = 0;
+function startMsgs() { msgIdx = 0; setMsg(); msgTimer = setInterval(() => { msgIdx = Math.min(msgIdx+1, msgs.length-1); setMsg(); }, 9000); }
+function setMsg() { document.getElementById('ltxt').textContent = msgs[msgIdx][0]; document.getElementById('lsub').textContent = msgs[msgIdx][1]; }
+function stopMsgs() { clearInterval(msgTimer); }
+
+async function runAudit() {
+  const input = document.getElementById('biz').value.trim();
+  if (!input) { document.getElementById('biz').focus(); return; }
+
+  document.getElementById('err').classList.remove('on');
+  document.getElementById('results').classList.remove('on');
+  document.getElementById('loading').classList.add('on');
+  document.getElementById('run-btn').disabled = true;
+  startMsgs();
+
+  const prompt = `You are a content strategist assistant for Rachel Finn, a freelance writer and content strategist.
+
+The user entered: "${input}"
+
+Do ONE web search for this business. Then immediately write your response — do not do multiple searches.
+
+From what you find, assess the business's content presence: website copy, blog/written content, newsletter, and social media.
+
+IMPORTANT: Write entirely in second person — speak directly to the business owner as "you" and "your". Never use "they", "their", or "them".
+
+Return ONLY a valid JSON object, no preamble, no markdown fences:
+
+{
+  "businessName": "Name as found",
+  "oneLiner": "One warm sentence (max 15 words) saying what the business does, e.g. 'You create X for Y people'",
+  "positives": [
+    "Genuine positive #1 — specific and warm, 1-2 sentences using you/your",
+    "Genuine positive #2 — specific and warm, 1-2 sentences using you/your"
+  ],
+  "gaps": [
+    {
+      "title": "4-6 word gap title",
+      "description": "1-2 sentences identifying the gap specifically, using you/your. Be honest and direct — not vague.",
+      "why": "1 sentence explaining the concrete business benefit of fixing this. Use real reasons: e.g. blog content improves SEO so customers find you without paid ads and gives you material to repurpose across social and email; a newsletter builds a direct owned audience not at the mercy of social media algorithms; strong website copy shortens the time it takes someone to decide to get in touch. Do NOT say things like 'readers will come back' or 'engage your audience' — connect it to a real business outcome."
+    },
+    { "title": "...", "description": "...", "why": "..." },
+    { "title": "...", "description": "...", "why": "..." }
+  ]
+}
+
+Gap priority: 1) thin/missing blog content, 2) no newsletter, 3) generic website copy, 4) patchy social presence.
+Tone: warm and direct, like a smart friend who knows content strategy. Not salesy. Not dry.
+If limited info found, still return valid JSON and work with what you have.`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-api-key": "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", "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1200,
+        tools: [{ type: "web_search_20250305", name: "web_search" }],
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || "Something went wrong.");
+
+    const raw = data.content.filter(b => b.type === "text").map(b => b.text).join("");
+    let parsed;
+    try { parsed = JSON.parse(raw.replace(/```json|```/g, "").trim()); }
+    catch { throw new Error("Couldn't read the result — please try again."); }
+
+    stopMsgs();
+    document.getElementById('loading').classList.remove('on');
+    render(parsed, input);
+
+  } catch(e) {
+    stopMsgs();
+    document.getElementById('loading').classList.remove('on');
+    document.getElementById('run-btn').disabled = false;
+    const err = document.getElementById('err');
+    err.textContent = "Something went wrong — " + (e.message || "please try again.");
+    err.classList.add('on');
+  }
+}
+
+function render(d, input) {
+  document.getElementById('r-name').textContent = d.businessName || input;
+  document.getElementById('r-sub').textContent = d.oneLiner || "";
+
+  const pl = document.getElementById('pos-list');
+  pl.innerHTML = '';
+  (d.positives || []).forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'pos-item';
+    div.innerHTML = `<span class="check">✓</span><span>${p}</span>`;
+    pl.appendChild(div);
+  });
+
+  const gl = document.getElementById('gaps-list');
+  gl.innerHTML = '';
+  (d.gaps || []).forEach((g, i) => {
+    const div = document.createElement('div');
+    div.className = 'gap-item';
+    div.innerHTML = `
+      <div class="gap-title"><span class="gap-num">${i+1}</span>${g.title}</div>
+      <div class="gap-desc">${g.description}</div>
+      ${g.why ? `<div class="gap-why">Why it matters: ${g.why}</div>` : ''}
+    `;
+    gl.appendChild(div);
+  });
+
+  document.getElementById('results').classList.add('on');
+  document.getElementById('run-btn').disabled = false;
+  setTimeout(() => document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'}), 100);
+}
+
+function reset() {
+  document.getElementById('results').classList.remove('on');
+  document.getElementById('err').classList.remove('on');
+  document.getElementById('biz').value = '';
+  document.getElementById('biz').focus();
+  window.scrollTo({top:0,behavior:'smooth
